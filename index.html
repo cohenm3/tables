@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>טבלאות T, B, E</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            padding: 15px;
+            margin: 0;
+            color: #333;
+        }
+        .header-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            color: #2c3e50;
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            margin-bottom: 8px;
+        }
+        h2 {
+            color: #2c3e50;
+            margin: 0;
+            font-size: 1.3rem;
+        }
+        .btn {
+            background-color: #2980b9;
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+        .btn:hover {
+            background-color: #1f6391;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+            padding: 5px 8px;
+            font-size: 0.8rem;
+        }
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        .btn-insert {
+            background-color: #16a085;
+            padding: 5px 8px;
+            font-size: 0.8rem;
+        }
+        .btn-insert:hover {
+            background-color: #117a65;
+        }
+        .action-group {
+            display: flex;
+            flex-direction: row;
+            gap: 4px;
+            justify-content: center;
+            align-items: center;
+            white-space: nowrap;
+        }
+        .btn-clear {
+            background-color: #7f8c8d;
+        }
+        .btn-clear:hover {
+            background-color: #606c6d;
+        }
+        .btn-io {
+            background-color: #34495e;
+        }
+        .btn-io:hover {
+            background-color: #2c3e50;
+        }
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .save-status {
+            font-size: 0.85rem;
+            color: #27ae60;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            background-color: #fff;
+        }
+        .table-container.expanded {
+            max-height: calc(100vh - 150px);
+        }
+        .table-container thead th {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+        }
+        .table-container tfoot td {
+            position: sticky;
+            bottom: 0;
+            z-index: 3;
+        }
+        .expand-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background-color: #eef2f5;
+            border: 1px solid #d5dce4;
+            border-radius: 6px;
+            padding: 6px 12px;
+            margin-bottom: 18px;
+            font-size: 0.88rem;
+            color: #2c3e50;
+        }
+        .btn-expand {
+            background-color: #34495e;
+            color: #fff;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.86rem;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-expand:hover {
+            background-color: #2c3e50;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 820px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: right;
+            font-size: 0.95rem;
+            vertical-align: middle;
+        }
+        th {
+            background-color: #34495e;
+            color: white;
+            white-space: nowrap;
+            padding: 10px 8px;
+        }
+        tr:nth-child(even) td {
+            background-color: #f9f9f9;
+        }
+        tfoot td {
+            background-color: #ecf0f1;
+            font-weight: bold;
+            color: #2c3e50;
+            padding: 10px 8px;
+        }
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 6px 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background-color: #fff;
+        }
+        input.num-input {
+            direction: ltr;
+            text-align: right;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2980b9;
+            box-shadow: 0 0 3px rgba(41, 128, 185, 0.3);
+        }
+        input[readonly] {
+            background-color: #eef2f5;
+            border-color: #dce1e6;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        .stock-col {
+            border-left: 3px double #2c3e50 !important;
+            border-right: 3px double #2c3e50 !important;
+        }
+        .stock-col-first {
+            border-right: 3px double #2c3e50 !important;
+        }
+        .stock-col-mid {
+            border-left: 1px solid #ddd !important;
+            border-right: 1px solid #ddd !important;
+        }
+        .stock-col-last {
+            border-left: 3px double #2c3e50 !important;
+        }
+
+        /* Stocks group styling: subtle yellow for stocks, red for stocks tax, blue for stocks total */
+        th.stock-col-first {
+            background-color: #7d6608;
+            color: #fff;
+            border-bottom: 2px solid #514205;
+        }
+        td.stock-col-first {
+            background-color: #fefce8 !important;
+        }
+        td.stock-col-first input {
+            background-color: #fffdf0;
+            border-color: #f4e68a;
+            color: #5c4b00;
+            font-weight: bold;
+        }
+        tfoot td.stock-col-first {
+            background-color: #fef3a8 !important;
+            color: #5c4b00;
+        }
+
+        th.stock-col-mid {
+            background-color: #a93226;
+            color: #fff;
+            border-bottom: 2px solid #641e16;
+        }
+        td.stock-col-mid {
+            background-color: #fdedec !important;
+        }
+        td.stock-col-mid input {
+            background-color: #fff8f8;
+            border-color: #e6b0aa;
+            color: #78281f;
+            font-weight: bold;
+        }
+        tfoot td.stock-col-mid {
+            background-color: #f5b7b1 !important;
+            color: #641e16;
+        }
+
+        th.stock-col-last {
+            background-color: #1f6391;
+            color: #fff;
+            border-bottom: 2px solid #0f3d5e;
+        }
+        td.stock-col-last {
+            background-color: #eaf4fc !important;
+        }
+        td.stock-col-last input[readonly] {
+            background-color: #d6eaf8;
+            border-color: #5dade2;
+            color: #154360;
+        }
+        tfoot td.stock-col-last {
+            background-color: #cce5f7 !important;
+            color: #0f3d5e;
+        }
+        th.col-grand {
+            background-color: #1f6391;
+            color: #fff;
+            border-bottom: 2px solid #0f3d5e;
+        }
+        td.col-grand {
+            background-color: #eaf4fc !important;
+        }
+        td.col-grand input[readonly] {
+            background-color: #d6eaf8;
+            border-color: #5dade2;
+            color: #154360;
+        }
+        tfoot td.col-grand {
+            background-color: #cce5f7 !important;
+            color: #0f3d5e;
+        }
+
+        th.col-tax {
+            background-color: #a93226;
+            color: #fff;
+            border-bottom: 2px solid #641e16;
+        }
+        td.col-tax {
+            background-color: #fdedec !important;
+        }
+        td.col-tax input {
+            background-color: #fff8f8;
+            border-color: #e6b0aa;
+            color: #78281f;
+            font-weight: bold;
+        }
+        tfoot td.col-tax {
+            background-color: #f5b7b1 !important;
+            color: #641e16;
+        }
+
+        th.col-sale {
+            background-color: #1e8449;
+            color: #fff;
+            border-bottom: 2px solid #145a32;
+        }
+        td.col-sale {
+            background-color: #eafaf1 !important;
+        }
+        td.col-sale input {
+            background-color: #f4fdf8;
+            border-color: #a9dfbf;
+            color: #145a32;
+            font-weight: bold;
+        }
+        tfoot td.col-sale {
+            background-color: #d4efdf !important;
+            color: #145a32;
+        }
+
+        .col-action {
+            width: 145px;
+            text-align: center;
+        }
+        .chart-container {
+            width: 100%;
+            background-color: #fff;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 12px 14px;
+            box-sizing: border-box;
+            margin-top: -10px;
+            margin-bottom: 24px;
+        }
+        .chart-title {
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        .chart-svg {
+            width: 100%;
+            height: 190px;
+            display: block;
+            overflow: visible;
+        }
+        .chart-empty {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            padding: 36px 10px;
+        }
+        .lock-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #2c3e50 0%, #1f6391 100%);
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .lock-overlay.hidden {
+            display: none;
+        }
+        .lock-card {
+            background: #fff;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 360px;
+            padding: 24px 20px;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+            text-align: center;
+            box-sizing: border-box;
+        }
+        .lock-card h2 {
+            margin: 0 0 8px 0;
+            color: #2c3e50;
+            font-size: 1.4rem;
+        }
+        .lock-card p {
+            margin: 0 0 16px 0;
+            color: #5d6d7e;
+            font-size: 0.9rem;
+        }
+        .lock-card input {
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 1.05rem;
+            padding: 10px;
+        }
+        .lock-error {
+            color: #c0392b;
+            font-size: 0.86rem;
+            font-weight: bold;
+            min-height: 20px;
+            margin-bottom: 8px;
+        }
+        .lock-card .btn {
+            width: 100%;
+            padding: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        .lock-link {
+            margin-top: 12px;
+            font-size: 0.82rem;
+            color: #7f8c8d;
+        }
+
+        .toast-warning {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background-color: #c0392b;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 9999;
+            max-width: 92vw;
+            text-align: center;
+        }
+        .toast-warning.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .emailjs-badge {
+            font-size: 0.82rem;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background-color: #eef2f5;
+            color: #2c3e50;
+            border: 1px solid #cbd5e0;
+        }
+        .emailjs-badge.dirty {
+            background-color: #fef5e7;
+            color: #b9770e;
+            border-color: #f5b041;
+        }
+        .emailjs-badge.synced {
+            background-color: #eafaf1;
+            color: #1e8449;
+            border-color: #52be80;
+        }
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        .modal-backdrop.open {
+            display: flex;
+        }
+        .modal-card {
+            background: #fff;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 480px;
+            padding: 18px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            box-sizing: border-box;
+        }
+        .modal-card h3 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+            font-size: 1.2rem;
+        }
+        .field-group {
+            margin-bottom: 10px;
+        }
+        .field-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #34495e;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+        .import-summary-box {
+            background: #f4f6f9;
+            border: 1px solid #d5dce4;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            white-space: pre-line;
+        }
+        .mode-radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .mode-radio-group label {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background: #fafbfc;
+            border: 1px solid #dce2e8;
+            border-radius: 6px;
+            padding: 8px 10px;
+        }
+        .mode-radio-group input[type="radio"] {
+            width: auto;
+            margin-top: 3px;
+        }
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            h1 {
+                font-size: 1.35rem;
+            }
+            h2 {
+                font-size: 1.15rem;
+            }
+            th, td {
+                padding: 6px;
+                font-size: 0.85rem;
+            }
+            input {
+                font-size: 0.9rem;
+                padding: 6px;
+            }
+        }
+    </style>
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="טבלאות TBE">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+</head>
+<body>
+    <div id="lock-overlay" class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+        <div class="lock-card">
+            <h2 id="lock-title">טבלאות T, B, E נעולות</h2>
+            <p id="lock-subtitle">הזן סיסמה כדי להיכנס</p>
+            <input type="password" id="lock-password-input" placeholder="סיסמה" autocomplete="current-password"
+                onkeydown="if(event.key==='Enter') submitLockScreen()">
+            <input type="password" id="lock-password-confirm" placeholder="אימות סיסמה" autocomplete="new-password"
+                style="display:none;" onkeydown="if(event.key==='Enter') submitLockScreen()">
+            <div id="lock-error" class="lock-error"></div>
+            <button type="button" id="lock-submit-btn" class="btn" onclick="submitLockScreen()">כניסה</button>
+            <div id="lock-hint" class="lock-link">הסיסמה נשמרת באופן מקומי ומוצפן (SHA-256) במכשיר זה בלבד</div>
+        </div>
+    </div>
+
+    <div id="password-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+        <div class="modal-card">
+            <h3 id="password-modal-title">ניהול סיסמת כניסה</h3>
+            <div class="field-group" id="pm-current-group">
+                <label for="pm-current">סיסמה נוכחית</label>
+                <input type="password" id="pm-current" placeholder="הזן סיסמה נוכחית">
+            </div>
+            <div class="field-group">
+                <label for="pm-new">סיסמה חדשה</label>
+                <input type="password" id="pm-new" placeholder="סיסמה חדשה">
+            </div>
+            <div class="field-group">
+                <label for="pm-confirm">אימות סיסמה חדשה</label>
+                <input type="password" id="pm-confirm" placeholder="הזן שוב את הסיסמה החדשה">
+            </div>
+            <div class="field-group">
+                <label for="pm-autolock-minutes">נעילה אוטומטית אחרי חוסר פעילות (דקות, 0 = כבוי)</label>
+                <input type="number" min="0" max="1440" id="pm-autolock-minutes" placeholder="למשל: 5">
+            </div>
+            <div class="field-group">
+                <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
+                    <input type="checkbox" id="pm-lock-on-hide" style="width:auto;">
+                    נעל אוטומטית במעבר מהאפליקציה למסך אחר / רקע בנייד
+                </label>
+            </div>
+            <div id="pm-error" class="lock-error" style="text-align:right;"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-danger" onclick="removeAppPassword()">בטל סיסמה</button>
+                <button type="button" class="btn btn-clear" onclick="closePasswordModal()">סגור</button>
+                <button type="button" class="btn btn-insert" onclick="saveNewAppPassword()">שמור סיסמה</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="header-bar">
+        <h1>ניהול טבלאות T, B, E</h1>
+        <div class="header-actions">
+            <span id="save-status" class="save-status">הנתונים נשמרים אוטומטית</span>
+            <button type="button" class="btn btn-io" onclick="exportJsonBackup()">ייצוא גיבוי (JSON)</button>
+            <button type="button" class="btn btn-io" onclick="triggerImportJson()">ייבוא גיבוי</button>
+            <button type="button" class="btn btn-clear" onclick="restorePreImportBackup()">שחזור לפני ייבוא</button>
+            <button type="button" class="btn btn-io" onclick="exportCsvAll()">ייצוא CSV</button>
+            <button type="button" class="btn btn-insert" onclick="sendEmailBackup(true)">שלח למייל עכשיו</button>
+            <button type="button" class="btn btn-io" onclick="openEmailJsModal()">הגדרות EmailJS</button>
+            <span id="emailjs-status" class="emailjs-badge">EmailJS לא מוגדר</span>
+            <button type="button" class="btn btn-io" onclick="openPasswordModal()">סיסמה</button>
+            <button type="button" class="btn btn-clear" onclick="lockApp()">נעל</button>
+            <button type="button" class="btn btn-clear" onclick="clearAllData()">נקה הכל</button>
+            <input type="file" id="import-json-input" accept=".json,application/json" style="display:none" onchange="handleImportJsonFile(this)">
+        </div>
+    </div>
+
+    <div id="tables-root"></div>
+
+    <div id="toast-warning" class="toast-warning" role="alert" aria-live="polite"></div>
+
+    <div id="emailjs-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="emailjs-modal-title">
+        <div class="modal-card">
+            <h3 id="emailjs-modal-title">הגדרות שליחה אוטומטית ב-EmailJS</h3>
+            <div class="field-group">
+                <label for="ejs-to-email">כתובת מייל יעד</label>
+                <input type="email" id="ejs-to-email" value="mevaser.cohen@gmail.com">
+            </div>
+            <div class="field-group">
+                <label for="ejs-public-key">Public Key</label>
+                <input type="text" id="ejs-public-key" placeholder="למשל: user_xxx או public_xxx">
+            </div>
+            <div class="field-group">
+                <label for="ejs-service-id">Service ID</label>
+                <input type="text" id="ejs-service-id" placeholder="למשל: service_xxx">
+            </div>
+            <div class="field-group">
+                <label for="ejs-template-id">Template ID</label>
+                <input type="text" id="ejs-template-id" placeholder="למשל: template_xxx">
+            </div>
+            <div class="field-group">
+                <label style="display:flex; align-items:center; gap:6px; font-weight:normal; cursor:pointer;">
+                    <input type="checkbox" id="ejs-auto-send" style="width:auto;">
+                    שלח אוטומטית אחרי שינוי (Debounce) ונסה שליחה ביציאה מהדף
+                </label>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-clear" onclick="closeEmailJsModal()">סגור</button>
+                <button type="button" class="btn btn-insert" onclick="saveEmailJsConfigFromModal()">שמור הגדרות</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="import-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+        <div class="modal-card">
+            <h3 id="import-modal-title">אישור ייבוא גיבוי (JSON)</h3>
+            <div id="import-summary-box" class="import-summary-box"></div>
+            <div class="mode-radio-group">
+                <label>
+                    <input type="radio" name="import-mode" value="merge" checked>
+                    <span><strong>מיזוג בטוח (מומלץ):</strong> מוסיף רק שורות חדשות שלא קיימות כבר במכשיר, בלי למחוק נתונים קיימים.</span>
+                </label>
+                <label>
+                    <input type="radio" name="import-mode" value="replace">
+                    <span><strong>החלפה מלאה:</strong> מחליף את כל הטבלאות בנתוני הקובץ (שומר קודם גיבוי אוטומטי לשחזור).</span>
+                </label>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-clear" onclick="closeImportModal()">ביטול</button>
+                <button type="button" class="btn btn-insert" onclick="confirmImportModal()">בצע ייבוא</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const TABLE_NAMES = ['T', 'B', 'E'];
+        const STORAGE_KEYS = ['tbe_tables_data_v4', 'tbe_tables_data_v3', 'tbe_tables_data_v2', 'tbe_tables_data_v1'];
+        const ACTIVE_STORAGE_KEY = 'tbe_tables_data_v4';
+
+        function getTodayDateString() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function createEmptyRow(defaultDate = '') {
+            return {
+                date: defaultDate,
+                gross: '',
+                dailyGross: '',
+                grossDiff: '',
+                stocks: '',
+                stocksTax: '',
+                stocksTotal: '',
+                tax: '',
+                afterTax: '',
+                sale: '',
+                cash: '',
+                grandTotal: '',
+                notes: ''
+            };
+        }
+
+        function normalizeDateForInput(val) {
+            const s = String(val || '').trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+                return s;
+            }
+            const dmy = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);
+            if (dmy) {
+                const day = dmy[1].padStart(2, '0');
+                const month = dmy[2].padStart(2, '0');
+                let year = dmy[3];
+                if (year.length === 2) {
+                    year = '20' + year;
+                }
+                return `${year}-${month}-${day}`;
+            }
+            return '';
+        }
+
+        function expandTwoDigitYear(dateStr) {
+            if (!dateStr) return dateStr;
+            const m = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (m) {
+                const yearStr = m[1];
+                // מרחיב רק שנה שמתחילה ב-00 (כמו 0026 -> 2026), מבלי לגעת בשנים כמו 2006
+                if (/^00\d{2}$/.test(yearStr) && yearStr !== '0000') {
+                    const expandedYear = '20' + yearStr.slice(2);
+                    return `${expandedYear}-${m[2]}-${m[3]}`;
+                }
+            }
+            return dateStr;
+        }
+
+        function loadData() {
+            try {
+                let raw = null;
+                for (const key of STORAGE_KEYS) {
+                    const candidate = localStorage.getItem(key);
+                    if (candidate) {
+                        raw = candidate;
+                        break;
+                    }
+                }
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    TABLE_NAMES.forEach(name => {
+                        if (!Array.isArray(parsed[name]) || parsed[name].length === 0) {
+                            parsed[name] = [createEmptyRow(), createEmptyRow()];
+                        } else {
+                            parsed[name].forEach(row => {
+                                row.date = expandTwoDigitYear(normalizeDateForInput(row.date));
+                                row.gross = formatRawInputWithCommas(row.gross);
+                                row.dailyGross = formatRawInputWithCommas(row.dailyGross);
+                                row.stocks = formatRawInputWithCommas(row.stocks);
+                                row.stocksTax = formatRawInputWithCommas(row.stocksTax);
+                                row.tax = formatRawInputWithCommas(row.tax);
+                                row.sale = formatRawInputWithCommas(row.sale);
+                                row.cash = formatRawInputWithCommas(row.cash);
+                                calculateRow(row, name);
+                            });
+                        }
+                    });
+                    return parsed;
+                }
+            } catch (e) {
+                console.error('Failed to load data:', e);
+            }
+            const initial = {};
+            TABLE_NAMES.forEach(name => {
+                initial[name] = [createEmptyRow(), createEmptyRow()];
+            });
+            return initial;
+        }
+
+        let tablesData = loadData();
+        const tableViewState = {
+            T: { expanded: false },
+            B: { expanded: false },
+            E: { expanded: false }
+        };
+
+        function toggleTableExpand(tableName) {
+            const state = tableViewState[tableName] || (tableViewState[tableName] = { expanded: false });
+            state.expanded = !state.expanded;
+            renderTable(tableName);
+            const container = document.getElementById(`container-${tableName}`);
+            if (container && state.expanded) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        const EMAILJS_CONFIG_KEY = 'tbe_emailjs_config_v1';
+        const BACKUP_COPY_KEY = 'tbe_tables_backup_copy_v1';
+        const DEFAULT_EMAILJS_CONFIG = {
+            toEmail: 'mevaser.cohen@gmail.com',
+            publicKey: '',
+            serviceId: '',
+            templateId: '',
+            autoSend: false
+        };
+        let hasUnsentEmailChanges = false;
+        let emailDebounceTimer = null;
+
+        function loadEmailJsConfig() {
+            try {
+                const raw = localStorage.getItem(EMAILJS_CONFIG_KEY);
+                if (!raw) return { ...DEFAULT_EMAILJS_CONFIG };
+                return { ...DEFAULT_EMAILJS_CONFIG, ...JSON.parse(raw) };
+            } catch (e) {
+                return { ...DEFAULT_EMAILJS_CONFIG };
+            }
+        }
+
+        let emailJsConfig = loadEmailJsConfig();
+
+        function updateEmailJsBadge(customText, modeClass) {
+            const el = document.getElementById('emailjs-status');
+            if (!el) return;
+            const configured = Boolean(emailJsConfig.publicKey && emailJsConfig.serviceId && emailJsConfig.templateId);
+            el.classList.remove('dirty', 'synced');
+            if (customText) {
+                el.textContent = customText;
+                if (modeClass) el.classList.add(modeClass);
+                return;
+            }
+            if (!configured) {
+                el.textContent = emailJsConfig.autoSend ? 'EmailJS לא מוגדר' : 'מצב מקומי בלבד (EmailJS כבוי)';
+            } else if (hasUnsentEmailChanges) {
+                el.textContent = 'יש שינויים שלא נשלחו';
+                el.classList.add('dirty');
+            } else {
+                el.textContent = 'נשלח למייל ✓';
+                el.classList.add('synced');
+            }
+        }
+
+        function openEmailJsModal() {
+            document.getElementById('ejs-to-email').value = emailJsConfig.toEmail || 'mevaser.cohen@gmail.com';
+            document.getElementById('ejs-public-key').value = emailJsConfig.publicKey || '';
+            document.getElementById('ejs-service-id').value = emailJsConfig.serviceId || '';
+            document.getElementById('ejs-template-id').value = emailJsConfig.templateId || '';
+            document.getElementById('ejs-auto-send').checked = Boolean(emailJsConfig.autoSend);
+            document.getElementById('emailjs-modal').classList.add('open');
+        }
+
+        function closeEmailJsModal() {
+            document.getElementById('emailjs-modal').classList.remove('open');
+        }
+
+        function saveEmailJsConfigFromModal() {
+            emailJsConfig = {
+                toEmail: (document.getElementById('ejs-to-email').value || 'mevaser.cohen@gmail.com').trim(),
+                publicKey: (document.getElementById('ejs-public-key').value || '').trim(),
+                serviceId: (document.getElementById('ejs-service-id').value || '').trim(),
+                templateId: (document.getElementById('ejs-template-id').value || '').trim(),
+                autoSend: Boolean(document.getElementById('ejs-auto-send').checked)
+            };
+            localStorage.setItem(EMAILJS_CONFIG_KEY, JSON.stringify(emailJsConfig));
+            closeEmailJsModal();
+            updateEmailJsBadge();
+            showInfoToast('הגדרות EmailJS נשמרו');
+        }
+
+        function buildBackupSummaryText() {
+            const lines = [];
+            TABLE_NAMES.forEach(name => {
+                const rows = tablesData[name] || [];
+                let sumGrand = 0;
+                rows.forEach(r => { sumGrand += parseNum(r.grandTotal); });
+                lines.push(`טבלה ${name}: ${rows.length} שורות | סה"כ כללי: ${formatNum(sumGrand)}`);
+            });
+            return lines.join('\n');
+        }
+
+        function buildCsvBackupText() {
+            const headers = ['טבלה', 'תאריך', 'סה"כ ברוטו', 'סה"כ מס', 'סה"כ לאחר מס', 'מכירה/הוצאה', 'סה"כ כללי', 'הערות'];
+            const lines = [headers.map(escapeCsvCell).join(',')];
+            TABLE_NAMES.forEach(name => {
+                const rows = tablesData[name] || [];
+                rows.forEach(row => {
+                    const dateDisplay = row.date ? formatIsraeliDate(row.date, true) : '';
+                    lines.push([
+                        name,
+                        dateDisplay,
+                        stripCommas(row.gross),
+                        stripCommas(row.tax),
+                        stripCommas(row.afterTax),
+                        stripCommas(row.sale),
+                        stripCommas(row.grandTotal),
+                        row.notes || ''
+                    ].map(escapeCsvCell).join(','));
+                });
+            });
+            return lines.join('\n');
+        }
+
+        async function sendEmailBackup(isManual = false) {
+            const { toEmail, publicKey, serviceId, templateId } = emailJsConfig;
+            if (!publicKey || !serviceId || !templateId) {
+                updateEmailJsBadge();
+                if (isManual) {
+                    openEmailJsModal();
+                    showInfoToast('יש להזין Public Key, Service ID ו-Template ID של EmailJS', true);
+                }
+                return;
+            }
+
+            const payload = {
+                service_id: serviceId,
+                template_id: templateId,
+                user_id: publicKey,
+                template_params: {
+                    to_email: toEmail || 'mevaser.cohen@gmail.com',
+                    exported_at: new Date().toLocaleString('he-IL'),
+                    summary: buildBackupSummaryText(),
+                    csv_backup: buildCsvBackupText(),
+                    json_backup: JSON.stringify(tablesData)
+                }
+            };
+
+            try {
+                updateEmailJsBadge('שולח למייל...', 'dirty');
+                const resp = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    keepalive: true
+                });
+                if (!resp.ok) {
+                    throw new Error(`HTTP ${resp.status}`);
+                }
+                hasUnsentEmailChanges = false;
+                updateEmailJsBadge();
+                if (isManual) {
+                    showInfoToast(`הגיבוי נשלח אל ${toEmail || 'mevaser.cohen@gmail.com'}`);
+                }
+            } catch (e) {
+                console.error('EmailJS send failed:', e);
+                updateEmailJsBadge('שגיאה בשליחה', 'dirty');
+                if (isManual) {
+                    showInfoToast('שגיאה בשליחה דרך EmailJS — בדוק מפתחות ותבנית', true);
+                }
+            }
+        }
+
+        function scheduleAutoEmailBackup() {
+            hasUnsentEmailChanges = true;
+            updateEmailJsBadge();
+            if (!emailJsConfig.autoSend) return;
+            clearTimeout(emailDebounceTimer);
+            emailDebounceTimer = setTimeout(() => {
+                sendEmailBackup(false);
+            }, 30000);
+        }
+
+        function saveData() {
+            try {
+                const serialized = JSON.stringify(tablesData);
+                localStorage.setItem(ACTIVE_STORAGE_KEY, serialized);
+                localStorage.setItem(BACKUP_COPY_KEY, JSON.stringify({
+                    savedAt: new Date().toISOString(),
+                    tables: tablesData
+                }));
+                const nowTime = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                const statusEl = document.getElementById('save-status');
+                statusEl.textContent = `נשמר + גיבוי מקומי (${nowTime}) ✓`;
+                clearTimeout(window._saveTimer);
+                window._saveTimer = setTimeout(() => {
+                    statusEl.textContent = `הנתונים נשמרים אוטומטית (גיבוי אחרון: ${nowTime})`;
+                }, 2500);
+                scheduleAutoEmailBackup();
+            } catch (e) {
+                console.error('Failed to save data:', e);
+            }
+        }
+
+        window.addEventListener('pagehide', () => {
+            if (emailJsConfig.autoSend && hasUnsentEmailChanges) {
+                sendEmailBackup(false);
+            }
+        });
+
+        function stripCommas(val) {
+            return String(val || '').replace(/,/g, '');
+        }
+
+        function parseNum(val) {
+            const num = parseFloat(stripCommas(val));
+            return isNaN(num) ? 0 : num;
+        }
+
+        function formatNum(num) {
+            if (isNaN(num)) return '';
+            const rounded = Number.isInteger(num) ? num.toString() : num.toFixed(2);
+            const parts = rounded.split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return parts.join('.');
+        }
+
+        function formatRawInputWithCommas(val) {
+            let clean = String(val || '').replace(/[^0-9.-]/g, '');
+            if (clean === '' || clean === '-') return clean;
+
+            const isNegative = clean.startsWith('-');
+            clean = clean.replace(/-/g, '');
+
+            const parts = clean.split('.');
+            let intPart = parts[0].replace(/^0+(?=\d)/, '');
+            intPart = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+            let result = (isNegative ? '-' : '') + intPart;
+            if (parts.length > 1) {
+                result += '.' + parts.slice(1).join('');
+            }
+            return result;
+        }
+
+        function calculateRow(row, tableName) {
+            const hasGross = stripCommas(row.gross) !== '';
+            const hasDailyGross = stripCommas(row.dailyGross) !== '';
+            const gross = parseNum(row.gross);
+            const dailyGross = parseNum(row.dailyGross);
+
+            if (tableName === 'B' || hasDailyGross) {
+                row.grossDiff = (hasGross || hasDailyGross) ? formatNum(dailyGross - gross) : '';
+            } else {
+                row.grossDiff = '';
+            }
+
+            const hasStocks = stripCommas(row.stocks) !== '';
+            const hasStocksTax = stripCommas(row.stocksTax) !== '';
+            const stocksVal = parseNum(row.stocks);
+            const stocksTaxVal = parseNum(row.stocksTax);
+            if (tableName === 'B' || hasStocks || hasStocksTax) {
+                row.stocksTotal = (hasStocks || hasStocksTax) ? formatNum(stocksVal - stocksTaxVal) : '';
+            } else {
+                row.stocksTotal = '';
+            }
+
+            const hasGrossOrTax = hasGross || stripCommas(row.tax) !== '';
+            const tax = parseNum(row.tax);
+            const afterTaxVal = hasGrossOrTax ? (gross - tax) : 0;
+            row.afterTax = hasGrossOrTax ? formatNum(afterTaxVal) : '';
+
+            const hasSale = stripCommas(row.sale) !== '';
+            const sale = parseNum(row.sale);
+            row.grandTotal = (hasGrossOrTax || hasSale) ? formatNum(afterTaxVal - sale) : '';
+        }
+
+        function updateTotals(tableName) {
+            const rows = tablesData[tableName];
+            let sumGross = 0, sumDailyGross = 0, sumGrossDiff = 0, sumStocks = 0, sumStocksTax = 0, sumStocksTotal = 0, sumTax = 0, sumAfterTax = 0, sumSale = 0, sumCash = 0, sumGrand = 0;
+
+            rows.forEach(r => {
+                sumGross += parseNum(r.gross);
+                sumDailyGross += parseNum(r.dailyGross);
+                sumGrossDiff += parseNum(r.grossDiff);
+                sumStocks += parseNum(r.stocks);
+                sumStocksTax += parseNum(r.stocksTax);
+                sumStocksTotal += parseNum(r.stocksTotal);
+                sumTax += parseNum(r.tax);
+                sumAfterTax += parseNum(r.afterTax);
+                sumSale += parseNum(r.sale);
+                sumCash += parseNum(r.cash);
+                sumGrand += parseNum(r.grandTotal);
+            });
+
+            document.getElementById(`sum-gross-${tableName}`).textContent = formatNum(sumGross);
+            if (tableName === 'B') {
+                const dgEl = document.getElementById(`sum-dailyGross-${tableName}`);
+                const gdEl = document.getElementById(`sum-grossDiff-${tableName}`);
+                if (dgEl) dgEl.textContent = formatNum(sumDailyGross);
+                if (gdEl) gdEl.textContent = formatNum(sumGrossDiff);
+                const stEl = document.getElementById(`sum-stocks-${tableName}`);
+                const stTaxEl = document.getElementById(`sum-stocksTax-${tableName}`);
+                const stTotEl = document.getElementById(`sum-stocksTotal-${tableName}`);
+                if (stEl) stEl.textContent = formatNum(sumStocks);
+                if (stTaxEl) stTaxEl.textContent = formatNum(sumStocksTax);
+                if (stTotEl) stTotEl.textContent = formatNum(sumStocksTotal);
+            }
+            document.getElementById(`sum-tax-${tableName}`).textContent = formatNum(sumTax);
+            document.getElementById(`sum-afterTax-${tableName}`).textContent = formatNum(sumAfterTax);
+            document.getElementById(`sum-sale-${tableName}`).textContent = formatNum(sumSale);
+            if (tableName === 'E') {
+                const cashEl = document.getElementById(`sum-cash-${tableName}`);
+                if (cashEl) cashEl.textContent = formatNum(sumCash);
+            }
+            document.getElementById(`sum-grandTotal-${tableName}`).textContent = formatNum(sumGrand);
+            renderChart(tableName);
+        }
+
+        function handleInput(tableName, rowIndex, field, inputEl) {
+            const row = tablesData[tableName][rowIndex];
+
+            if (field === 'gross' || field === 'dailyGross' || field === 'stocks' || field === 'stocksTax' || field === 'tax' || field === 'sale' || field === 'cash') {
+                const formatted = formatRawInputWithCommas(inputEl.value);
+                inputEl.value = formatted;
+                row[field] = formatted;
+
+                calculateRow(row, tableName);
+                const grossDiffInput = document.getElementById(`grossDiff-${tableName}-${rowIndex}`);
+                const afterTaxInput = document.getElementById(`afterTax-${tableName}-${rowIndex}`);
+                const grandTotalInput = document.getElementById(`grandTotal-${tableName}-${rowIndex}`);
+                const stocksTotalInput = document.getElementById(`stocksTotal-${tableName}-${rowIndex}`);
+                if (grossDiffInput) grossDiffInput.value = row.grossDiff;
+                if (stocksTotalInput) stocksTotalInput.value = row.stocksTotal;
+                if (afterTaxInput) afterTaxInput.value = row.afterTax;
+                if (grandTotalInput) grandTotalInput.value = row.grandTotal;
+                updateTotals(tableName);
+            } else if (field === 'date') {
+                const val = (inputEl.value || '').trim();
+                if (!val) {
+                    row.date = '';
+                    saveData();
+                    return;
+                }
+                const expanded = expandTwoDigitYear(val);
+                row.date = expanded;
+                const prevDate = getPreviousRowDate(tableName, rowIndex);
+                if (prevDate && expanded < prevDate) {
+                    showDateWarning(`שים לב: התאריך נמוך מהשורה שמעליו (${prevDate})`);
+                }
+            } else {
+                row[field] = inputEl.value;
+            }
+
+            saveData();
+        }
+
+        function showDateWarning(msg) {
+            const el = document.getElementById('toast-warning');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                el.classList.remove('show');
+            }, 2800);
+        }
+
+        function getPreviousRowDate(tableName, rowIndex) {
+            const rows = tablesData[tableName] || [];
+            for (let i = rowIndex - 1; i >= 0; i--) {
+                const d = (rows[i] && rows[i].date) ? rows[i].date.trim() : '';
+                if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+                    return d;
+                }
+            }
+            return '';
+        }
+
+
+
+        function validateAndApplyDate(tableName, rowIndex, inputEl) {
+            const row = tablesData[tableName][rowIndex];
+            let candidate = (inputEl.value || '').trim();
+
+            if (!candidate) {
+                row.date = '';
+                saveData();
+                return;
+            }
+
+            candidate = expandTwoDigitYear(candidate);
+            inputEl.value = candidate;
+            row.date = candidate;
+            saveData();
+
+            const prevDate = getPreviousRowDate(tableName, rowIndex);
+            if (prevDate && candidate < prevDate) {
+                showDateWarning(`שים לב: התאריך נמוך מהשורה שמעליו (${prevDate})`);
+            }
+        }
+
+        function handleDateBlur(tableName, rowIndex, inputEl) {
+            validateAndApplyDate(tableName, rowIndex, inputEl);
+        }
+
+        function insertRowAt(tableName, insertIndex) {
+            const rows = tablesData[tableName];
+            const clampedIndex = Math.max(0, Math.min(insertIndex, rows.length));
+            const today = getTodayDateString();
+            const prevDate = getPreviousRowDate(tableName, clampedIndex);
+            const initialDate = (prevDate && today < prevDate) ? prevDate : today;
+
+            rows.splice(clampedIndex, 0, createEmptyRow(initialDate));
+            saveData();
+            renderTable(tableName);
+
+            const dateInput = document.getElementById(`date-${tableName}-${clampedIndex}`);
+            if (dateInput) {
+                dateInput.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+                dateInput.focus({ preventScroll: true });
+            }
+        }
+
+        function addRow(tableName) {
+            insertRowAt(tableName, tablesData[tableName].length);
+        }
+
+        function deleteRow(tableName, rowIndex) {
+            if (tablesData[tableName].length <= 1) {
+                tablesData[tableName][0] = createEmptyRow();
+            } else {
+                tablesData[tableName].splice(rowIndex, 1);
+            }
+            saveData();
+            renderTable(tableName);
+        }
+
+        function clearAllData() {
+            if (confirm('האם אתה בטוח שברצונך למחוק את כל הנתונים מכל הטבלאות?')) {
+                TABLE_NAMES.forEach(name => {
+                    tablesData[name] = [createEmptyRow(), createEmptyRow()];
+                });
+                saveData();
+                function showInfoToast(msg, isError = false) {
+            const el = document.getElementById('toast-warning');
+            if (!el) return;
+            el.style.backgroundColor = isError ? '#c0392b' : '#2c3e50';
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                el.classList.remove('show');
+                el.style.backgroundColor = '#c0392b';
+            }, 3000);
+        }
+
+        function exportJsonBackup() {
+            const payload = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                tables: tablesData
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tbe-backup-${getTodayDateString()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showInfoToast('קובץ הגיבוי (JSON) הורד בהצלחה');
+        }
+
+        function triggerImportJson() {
+            const input = document.getElementById('import-json-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function normalizeImportedTables(parsed) {
+            const source = (parsed && parsed.tables && typeof parsed.tables === 'object') ? parsed.tables : parsed;
+            if (!source || typeof source !== 'object') return null;
+
+            const normalized = {};
+            TABLE_NAMES.forEach(name => {
+                const list = Array.isArray(source[name]) ? source[name] : [];
+                if (list.length === 0) {
+                    normalized[name] = [createEmptyRow(), createEmptyRow()];
+                } else {
+                    normalized[name] = list.map(row => {
+                        const r = {
+                            date: expandTwoDigitYear(normalizeDateForInput(row && row.date)),
+                            gross: formatRawInputWithCommas(row && row.gross),
+                            dailyGross: formatRawInputWithCommas(row && row.dailyGross),
+                            grossDiff: '',
+                            stocks: formatRawInputWithCommas(row && row.stocks),
+                            stocksTax: formatRawInputWithCommas(row && row.stocksTax),
+                            stocksTotal: '',
+                            tax: formatRawInputWithCommas(row && row.tax),
+                            afterTax: '',
+                            sale: formatRawInputWithCommas(row && row.sale),
+                            cash: formatRawInputWithCommas(row && row.cash),
+                            grandTotal: '',
+                            notes: String((row && row.notes) || '')
+                        };
+                        calculateRow(r, name);
+                        return r;
+                    });
+                }
+            });
+            return normalized;
+        }
+
+        const PRE_IMPORT_BACKUP_KEY = 'tbe_pre_import_backup_v1';
+        let pendingImportData = null;
+
+        function summarizeTablesData(dataObj) {
+            const parts = [];
+            TABLE_NAMES.forEach(name => {
+                const rows = (dataObj && dataObj[name]) || [];
+                const nonEmpty = rows.filter(r =>
+                    (r.date && r.date.trim()) ||
+                    stripCommas(r.gross) !== '' ||
+                    stripCommas(r.tax) !== '' ||
+                    stripCommas(r.sale) !== '' ||
+                    (r.notes && r.notes.trim())
+                );
+                let sumGrand = 0;
+                rows.forEach(r => { sumGrand += parseNum(r.grandTotal); });
+                parts.push(`טבלה ${name}: ${nonEmpty.length} שורות פעילות (מתוך ${rows.length}) | סה"כ: ${formatNum(sumGrand)}`);
+            });
+            return parts.join('\n');
+        }
+
+        function rowSignature(row) {
+            return [
+                (row.date || '').trim(),
+                stripCommas(row.gross).trim(),
+                stripCommas(row.dailyGross).trim(),
+                stripCommas(row.stocks).trim(),
+                stripCommas(row.stocksTax).trim(),
+                stripCommas(row.tax).trim(),
+                stripCommas(row.sale).trim(),
+                stripCommas(row.cash).trim(),
+                (row.notes || '').trim().toLowerCase()
+            ].join('|');
+        }
+
+        function isRowEmpty(row) {
+            return !((row.date && row.date.trim()) ||
+                stripCommas(row.gross) !== '' ||
+                stripCommas(row.dailyGross) !== '' ||
+                stripCommas(row.stocks) !== '' ||
+                stripCommas(row.stocksTax) !== '' ||
+                stripCommas(row.tax) !== '' ||
+                stripCommas(row.sale) !== '' ||
+                stripCommas(row.cash) !== '' ||
+                (row.notes && row.notes.trim()));
+        }
+
+        function mergeTablesData(currentData, incomingData) {
+            const merged = {};
+            let addedCount = 0;
+            TABLE_NAMES.forEach(name => {
+                const existing = Array.isArray(currentData[name]) ? currentData[name].filter(r => !isRowEmpty(r)) : [];
+                const incoming = Array.isArray(incomingData[name]) ? incomingData[name].filter(r => !isRowEmpty(r)) : [];
+                const seen = new Set(existing.map(rowSignature));
+                const combined = existing.map(r => ({ ...r }));
+
+                incoming.forEach(r => {
+                    const sig = rowSignature(r);
+                    if (!seen.has(sig)) {
+                        seen.add(sig);
+                        const copy = { ...r };
+                        calculateRow(copy, name);
+                        combined.push(copy);
+                        addedCount++;
+                    }
+                });
+
+                if (combined.length === 0) {
+                    merged[name] = [createEmptyRow(), createEmptyRow()];
+                } else {
+                    merged[name] = combined;
+                }
+            });
+            return { merged, addedCount };
+        }
+
+        function closeImportModal() {
+            pendingImportData = null;
+            const modal = document.getElementById('import-modal');
+            if (modal) modal.classList.remove('open');
+        }
+
+        function confirmImportModal() {
+            if (!pendingImportData) return;
+            const selectedModeEl = document.querySelector('input[name="import-mode"]:checked');
+            const mode = selectedModeEl ? selectedModeEl.value : 'merge';
+
+            try {
+                localStorage.setItem(PRE_IMPORT_BACKUP_KEY, JSON.stringify({
+                    savedAt: new Date().toISOString(),
+                    tables: tablesData
+                }));
+            } catch (e) {
+                console.error('Failed to save pre-import backup:', e);
+            }
+
+            if (mode === 'merge') {
+                const { merged, addedCount } = mergeTablesData(tablesData, pendingImportData.normalized);
+                tablesData = merged;
+                saveData();
+                renderAll();
+                updateEmailJsBadge();
+                closeImportModal();
+                showInfoToast(`המיזוג הושלם: נוספו ${addedCount} שורות חדשות (נשמר גיבוי לפני ייבוא)`);
+            } else {
+                tablesData = pendingImportData.normalized;
+                saveData();
+                renderAll();
+                updateEmailJsBadge();
+                closeImportModal();
+                showInfoToast('ההחלפה הושלמה (נשמר גיבוי אוטומטי לשחזור)');
+            }
+        }
+
+        function restorePreImportBackup() {
+            try {
+                const raw = localStorage.getItem(PRE_IMPORT_BACKUP_KEY);
+                if (!raw) {
+                    showInfoToast('לא נמצא גיבוי שלפני ייבוא במכשיר זה', true);
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                const normalized = normalizeImportedTables(parsed);
+                if (!normalized) {
+                    showInfoToast('גיבוי הלפני-ייבוא אינו תקין', true);
+                    return;
+                }
+                const savedLabel = parsed.savedAt ? new Date(parsed.savedAt).toLocaleString('he-IL') : 'לא ידוע';
+                if (!confirm(`לשחזר את המצב שלפני הייבוא האחרון (${savedLabel})?`)) {
+                    return;
+                }
+                tablesData = normalized;
+                saveData();
+                renderAll();
+                updateEmailJsBadge();
+                showInfoToast('המצב שלפני הייבוא שוחזר בהצלחה');
+            } catch (e) {
+                console.error('Restore failed:', e);
+                showInfoToast('שגיאה בשחזור הגיבוי', true);
+            }
+        }
+
+        function handleImportJsonFile(inputEl) {
+            const file = inputEl && inputEl.files && inputEl.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || ''));
+                    const normalized = normalizeImportedTables(parsed);
+                    if (!normalized) {
+                        showInfoToast('קובץ הגיבוי אינו תקין', true);
+                        return;
+                    }
+                    const exportedAt = (parsed && parsed.exportedAt)
+                        ? new Date(parsed.exportedAt).toLocaleString('he-IL')
+                        : 'לא צוין בקובץ';
+
+                    pendingImportData = { normalized, fileName: file.name, exportedAt };
+                    const box = document.getElementById('import-summary-box');
+                    box.textContent =
+                        `קובץ: ${file.name}\n` +
+                        `תאריך ייצוא בקובץ: ${exportedAt}\n` +
+                        `---\n` +
+                        `נתוני הקובץ:\n${summarizeTablesData(normalized)}\n` +
+                        `---\n` +
+                        `נתונים נוכחיים במכשיר:\n${summarizeTablesData(tablesData)}`;
+
+                    const mergeRadio = document.querySelector('input[name="import-mode"][value="merge"]');
+                    if (mergeRadio) mergeRadio.checked = true;
+                    document.getElementById('import-modal').classList.add('open');
+                } catch (e) {
+                    console.error('Import failed:', e);
+                    showInfoToast('שגיאה בקריאת קובץ הגיבוי', true);
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        function escapeCsvCell(val) {
+            const str = String(val ?? '');
+            if (/[",\n\r]/.test(str)) {
+                return '"' + str.replace(/"/g, '""') + '"';
+            }
+            return str;
+        }
+
+        function exportCsvAll() {
+            const headers = ['טבלה', 'תאריך', 'סה"כ ברוטו', 'סה"כ מס', 'סה"כ לאחר מס', 'מכירה/הוצאה', 'סה"כ כללי', 'הערות'];
+            const lines = [headers.map(escapeCsvCell).join(',')];
+
+            TABLE_NAMES.forEach(name => {
+                const rows = tablesData[name] || [];
+                rows.forEach(row => {
+                    const dateDisplay = row.date ? formatIsraeliDate(row.date, true) : '';
+                    lines.push([
+                        name,
+                        dateDisplay,
+                        stripCommas(row.gross),
+                        stripCommas(row.tax),
+                        stripCommas(row.afterTax),
+                        stripCommas(row.sale),
+                        stripCommas(row.grandTotal),
+                        row.notes || ''
+                    ].map(escapeCsvCell).join(','));
+                });
+            });
+
+            const bom = '\uFEFF';
+            const blob = new Blob([bom + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tbe-tables-${getTodayDateString()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showInfoToast('קובץ CSV הורד בהצלחה');
+        }
+
+        renderAll();
+            }
+        }
+
+        function escapeAttr(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function renderTable(tableName) {
+            const tbody = document.getElementById(`tbody-${tableName}`);
+            const rows = tablesData[tableName];
+            const state = tableViewState[tableName] || { expanded: false };
+            const totalRows = rows.length;
+            const visibleCount = state.expanded ? totalRows : Math.min(5, totalRows);
+            const startIdx = Math.max(0, totalRows - visibleCount);
+            const visibleRows = rows.slice(startIdx).map((row, offset) => ({ row, idx: startIdx + offset }));
+
+            const container = document.getElementById(`container-${tableName}`);
+            const expandBtn = document.getElementById(`expand-btn-${tableName}`);
+            const infoEl = document.getElementById(`rows-info-${tableName}`);
+            const hiddenCount = startIdx;
+
+            if (container) {
+                container.classList.toggle('expanded', Boolean(state.expanded));
+            }
+            if (infoEl) {
+                infoEl.textContent = state.expanded
+                    ? `מוצגות כל ${totalRows} השורות (גלילה בתוך גובה המסך)`
+                    : `מוצגות ${visibleRows.length} השורות האחרונות מתוך ${totalRows}`;
+            }
+            if (expandBtn) {
+                if (hiddenCount <= 0 && !state.expanded) {
+                    expandBtn.textContent = '▲ צמצם ל-5 אחרונות';
+                    expandBtn.style.display = totalRows > 5 ? 'inline-flex' : 'none';
+                } else if (state.expanded) {
+                    expandBtn.textContent = '▲ צמצם ל-5 שורות אחרונות';
+                    expandBtn.style.display = totalRows > 5 ? 'inline-flex' : 'none';
+                } else {
+                    expandBtn.textContent = `▼ הצג עוד ${hiddenCount} שורות (למקסימום מסך)`;
+                    expandBtn.style.display = 'inline-flex';
+                }
+            }
+
+            tbody.innerHTML = visibleRows.map(({ row, idx }) => `
+                <tr>
+                    <td>
+                        <input type="date" id="date-${tableName}-${idx}" max="9999-12-31"
+                            value="${escapeAttr(row.date)}"
+                            onchange="validateAndApplyDate('${tableName}', ${idx}, this)"
+                            onblur="handleDateBlur('${tableName}', ${idx}, this)">
+                    </td>
+                    <td>
+                        <input type="text" inputmode="decimal" class="num-input" placeholder="0" value="${escapeAttr(row.gross)}"
+                            oninput="handleInput('${tableName}', ${idx}, 'gross', this)">
+                    </td>
+                    ${tableName === 'B' ? `
+                    <td>
+                        <input type="text" inputmode="decimal" class="num-input" placeholder="0" value="${escapeAttr(row.dailyGross)}"
+                            oninput="handleInput('${tableName}', ${idx}, 'dailyGross', this)">
+                    </td>
+                    <td>
+                        <input type="text" class="num-input" id="grossDiff-${tableName}-${idx}" readonly
+                            placeholder="אוטומטי" value="${escapeAttr(row.grossDiff)}">
+                    </td>` : ''}
+                    <td class="col-tax">
+                        <input type="text" inputmode="decimal" class="num-input" placeholder="0" value="${escapeAttr(row.tax)}"
+                            oninput="handleInput('${tableName}', ${idx}, 'tax', this)">
+                    </td>
+                    <td>
+                        <input type="text" class="num-input" id="afterTax-${tableName}-${idx}" readonly
+                            placeholder="אוטומטי" value="${escapeAttr(row.afterTax)}">
+                    </td>
+                    <td class="col-sale">
+                        <input type="text" inputmode="decimal" class="num-input" placeholder="0" value="${escapeAttr(row.sale)}"
+                            oninput="handleInput('${tableName}', ${idx}, 'sale', this)">
+                    </td>
+                    <td class="col-grand">
+                        <input type="text" class="num-input" id="grandTotal-${tableName}-${idx}" readonly
+                            placeholder="אוטומטי" value="${escapeAttr(row.grandTotal)}">
+                    </td>
+                    ${tableName === 'E' ? `
+                    <td>
+                        <input type="text" inputmode="decimal" class="num-input" placeholder="0" value="${escapeAttr(row.cash)}"
+                            oninput="handleInput('${tableName}', ${idx}, 'cash', this)">
+                    </td>` : ''}
+                    ${tableName === 'B' ? `
+                    <td class="stock-col-first">
+                        <input type="text" inputmode="decimal" class="num-input" placeholder="0" value="${escapeAttr(row.stocks)}"
+                            oninput="handleInput('${tableName}', ${idx}, 'stocks', this)">
+                    </td>
+                    <td class="stock-col-mid">
+                        <input type="text" inputmode="decimal" class="num-input" placeholder="0" value="${escapeAttr(row.stocksTax)}"
+                            oninput="handleInput('${tableName}', ${idx}, 'stocksTax', this)">
+                    </td>
+                    <td class="stock-col-last">
+                        <input type="text" class="num-input" id="stocksTotal-${tableName}-${idx}" readonly
+                            placeholder="אוטומטי" value="${escapeAttr(row.stocksTotal)}">
+                    </td>` : ''}
+                    <td>
+                        <input type="text" placeholder="הערה..." value="${escapeAttr(row.notes)}"
+                            oninput="handleInput('${tableName}', ${idx}, 'notes', this)">
+                    </td>
+                    <td class="col-action">
+                        <div class="action-group">
+                            <button type="button" class="btn btn-insert" title="הוסף שורה מתחת"
+                                onclick="insertRowAt('${tableName}', ${idx + 1})">+ מתחת</button>
+                            <button type="button" class="btn btn-insert" title="הוסף שורה מעל"
+                                onclick="insertRowAt('${tableName}', ${idx})">+ מעל</button>
+                            <button type="button" class="btn btn-danger" title="מחק שורה"
+                                onclick="deleteRow('${tableName}', ${idx})">מחק</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            updateTotals(tableName);
+        }
+
+        function formatIsraeliDate(dateStr, includeYear = true) {
+            const s = String(dateStr || '').trim();
+            const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!m) return s;
+            const [, yyyy, mm, dd] = m;
+            return includeYear ? `${dd}/${mm}/${yyyy}` : `${dd}/${mm}`;
+        }
+
+        function renderChart(tableName) {
+            const chartEl = document.getElementById(`chart-${tableName}`);
+            if (!chartEl) return;
+
+            const rows = tablesData[tableName] || [];
+            const points = rows
+                .map((row, idx) => {
+                    const rawTotal = stripCommas(row.grandTotal);
+                    if (rawTotal === '' || isNaN(parseFloat(rawTotal))) return null;
+                    const value = parseFloat(rawTotal);
+                    const hasDate = row.date && row.date.trim();
+                    const label = hasDate ? formatIsraeliDate(row.date, false) : `#${idx + 1}`;
+                    const fullDate = hasDate ? formatIsraeliDate(row.date, true) : `שורה ${idx + 1}`;
+                    return { value, label, fullDate };
+                })
+                .filter(Boolean);
+
+            if (points.length === 0) {
+                chartEl.innerHTML = '<div class="chart-empty">אין עדיין נתוני "סה"כ כללי" להצגה בגרף</div>';
+                return;
+            }
+
+            const width = 760;
+            const height = 185;
+            const padLeft = 58;
+            const padRight = 22;
+            const padTop = 18;
+            const padBottom = 32;
+            const plotW = width - padLeft - padRight;
+            const plotH = height - padTop - padBottom;
+
+            const values = points.map(p => p.value);
+            let minVal = Math.min(...values);
+            let maxVal = Math.max(...values);
+            if (minVal === maxVal) {
+                minVal = minVal > 0 ? 0 : minVal - 1;
+                maxVal = maxVal === 0 ? 1 : maxVal + Math.abs(maxVal) * 0.2;
+            } else {
+                const margin = (maxVal - minVal) * 0.1;
+                minVal -= margin;
+                maxVal += margin;
+            }
+
+            const getX = (i) => {
+                if (points.length === 1) return padLeft + plotW / 2;
+                return padLeft + (i / (points.length - 1)) * plotW;
+            };
+            const getY = (v) => padTop + (1 - (v - minVal) / (maxVal - minVal)) * plotH;
+
+            const coords = points.map((p, i) => ({
+                ...p,
+                x: getX(i),
+                y: getY(p.value)
+            }));
+
+            const polylinePoints = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+            const areaPoints = [
+                `${coords[0].x.toFixed(1)},${(padTop + plotH).toFixed(1)}`,
+                ...coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`),
+                `${coords[coords.length - 1].x.toFixed(1)},${(padTop + plotH).toFixed(1)}`
+            ].join(' ');
+
+            const yTicks = 4;
+            let gridSvg = '';
+            for (let t = 0; t <= yTicks; t++) {
+                const ratio = t / yTicks;
+                const yVal = maxVal - ratio * (maxVal - minVal);
+                const yPos = padTop + ratio * plotH;
+                gridSvg += `
+                    <line x1="${padLeft}" y1="${yPos.toFixed(1)}" x2="${width - padRight}" y2="${yPos.toFixed(1)}"
+                        stroke="#e1e6ea" stroke-dasharray="3,3" stroke-width="1" />
+                    <text x="${padLeft - 8}" y="${(yPos + 4).toFixed(1)}" text-anchor="end"
+                        font-size="11" fill="#5d6d7e">${formatNum(Math.round(yVal * 100) / 100)}</text>
+                `;
+            }
+
+            const step = Math.max(1, Math.ceil(coords.length / 8));
+            const labelsSvg = coords.map((c, i) => {
+                const showLabel = i % step === 0 || i === coords.length - 1;
+                const textSvg = showLabel
+                    ? `<text x="${c.x.toFixed(1)}" y="${height - 8}" text-anchor="middle" font-size="11" fill="#5d6d7e">${escapeAttr(c.label)}</text>`
+                    : '';
+                return `
+                    ${textSvg}
+                    <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4" fill="#2980b9" stroke="#fff" stroke-width="1.5">
+                        <title>${escapeAttr(c.fullDate)}: ${escapeAttr(formatNum(c.value))}</title>
+                    </circle>
+                `;
+            }).join('');
+
+            chartEl.innerHTML = `
+                <svg class="chart-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="גרף סה״כ כללי של טבלה ${tableName}">
+                    <defs>
+                        <linearGradient id="grad-${tableName}" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#2980b9" stop-opacity="0.28" />
+                            <stop offset="100%" stop-color="#2980b9" stop-opacity="0.02" />
+                        </linearGradient>
+                    </defs>
+                    ${gridSvg}
+                    <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="#95a5a6" stroke-width="1" />
+                    <polygon points="${areaPoints}" fill="url(#grad-${tableName})" />
+                    <polyline fill="none" stroke="#2980b9" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${polylinePoints}" />
+                    ${labelsSvg}
+                </svg>
+            `;
+        }
+
+        function renderAll() {
+            const root = document.getElementById('tables-root');
+            root.innerHTML = TABLE_NAMES.map(name => `
+                <div class="table-header">
+                    <h2>טבלה ${name}</h2>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-insert" onclick="insertRowAt('${name}', 0)">+ שורה למעלה</button>
+                        <button type="button" class="btn" onclick="addRow('${name}')">+ הוסף שורה</button>
+                    </div>
+                </div>
+                <div class="table-container" id="container-${name}">
+                    <table id="table-${name}">
+                        <thead>
+                            <tr>
+                                <th>תאריך</th>
+                                <th>סה"כ ברוטו</th>
+                                ${name === 'B' ? '<th>סה"כ ברוטו יומי</th><th>הפרש</th>' : ''}
+                                <th class="col-tax">סה"כ מס</th>
+                                <th>סה"כ לאחר מס</th>
+                                <th class="col-sale">מכירה/הוצאה</th>
+                                <th class="col-grand">סה"כ כללי</th>
+                                ${name === 'E' ? '<th>מזומן</th>' : ''}
+                                ${name === 'B' ? '<th class="stock-col-first">מניות</th><th class="stock-col-mid">מס מניות</th><th class="stock-col-last">סה"כ מניות</th>' : ''}
+                                <th>הערות</th>
+                                <th class="col-action">פעולה</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-${name}"></tbody>
+                        <tfoot>
+                            <tr>
+                                <td>סיכום</td>
+                                <td id="sum-gross-${name}">0</td>
+                                ${name === 'B' ? `<td id="sum-dailyGross-${name}">0</td><td id="sum-grossDiff-${name}">0</td>` : ''}
+                                <td class="col-tax" id="sum-tax-${name}">0</td>
+                                <td id="sum-afterTax-${name}">0</td>
+                                <td class="col-sale" id="sum-sale-${name}">0</td>
+                                <td class="col-grand" id="sum-grandTotal-${name}">0</td>
+                                ${name === 'E' ? `<td id="sum-cash-${name}">0</td>` : ''}
+                                ${name === 'B' ? `<td class="stock-col-first" id="sum-stocks-${name}">0</td><td class="stock-col-mid" id="sum-stocksTax-${name}">0</td><td class="stock-col-last" id="sum-stocksTotal-${name}">0</td>` : ''}
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                <div class="expand-bar">
+                    <span id="rows-info-${name}"></span>
+                    <button type="button" class="btn-expand" id="expand-btn-${name}" onclick="toggleTableExpand('${name}')">▼ הצג עוד שורות</button>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">גרף סה"כ כללי — טבלה ${name}</div>
+                    <div id="chart-${name}"></div>
+                </div>
+            `).join('');
+
+            TABLE_NAMES.forEach(name => {
+                renderTable(name);
+                renderChart(name);
+            });
+        }
+
+        renderAll();
+
+        const APP_PASS_HASH_KEY = 'tbe_app_pass_hash_v1';
+
+        async function hashPassword(str) {
+            const enc = new TextEncoder().encode(String(str || ''));
+            const buf = await crypto.subtle.digest('SHA-256', enc);
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function hasAppPassword() {
+            return Boolean(localStorage.getItem(APP_PASS_HASH_KEY));
+        }
+
+        function showLockScreen() {
+            const overlay = document.getElementById('lock-overlay');
+            const title = document.getElementById('lock-title');
+            const subtitle = document.getElementById('lock-subtitle');
+            const passInput = document.getElementById('lock-password-input');
+            const confirmInput = document.getElementById('lock-password-confirm');
+            const btn = document.getElementById('lock-submit-btn');
+            const err = document.getElementById('lock-error');
+
+            err.textContent = '';
+            passInput.value = '';
+            confirmInput.value = '';
+
+            if (hasAppPassword()) {
+                title.textContent = 'טבלאות T, B, E נעולות';
+                subtitle.textContent = 'הזן סיסמה כדי להיכנס';
+                confirmInput.style.display = 'none';
+                btn.textContent = 'כניסה';
+            } else {
+                title.textContent = 'הגדרת סיסמה לאפליקציה';
+                subtitle.textContent = 'בחר סיסמה לנעילת הטבלאות במכשיר זה';
+                confirmInput.style.display = 'block';
+                btn.textContent = 'שמור סיסמה והיכנס';
+            }
+
+            overlay.classList.remove('hidden');
+            setTimeout(() => passInput.focus(), 80);
+        }
+
+        function lockApp() {
+            showLockScreen();
+        }
+
+        async function submitLockScreen() {
+            const passInput = document.getElementById('lock-password-input');
+            const confirmInput = document.getElementById('lock-password-confirm');
+            const err = document.getElementById('lock-error');
+            const pass = passInput.value || '';
+
+            if (!pass) {
+                err.textContent = 'נא להזין סיסמה';
+                return;
+            }
+
+            if (!hasAppPassword()) {
+                if (pass.length < 3) {
+                    err.textContent = 'הסיסמה חייבת להכיל לפחות 3 תווים';
+                    return;
+                }
+                if (pass !== (confirmInput.value || '')) {
+                    err.textContent = 'הסיסמאות אינן תואמות';
+                    return;
+                }
+                const h = await hashPassword(pass);
+                localStorage.setItem(APP_PASS_HASH_KEY, h);
+                document.getElementById('lock-overlay').classList.add('hidden');
+                showInfoToast('הסיסמה הוגדרה בהצלחה');
+            } else {
+                const h = await hashPassword(pass);
+                if (h === localStorage.getItem(APP_PASS_HASH_KEY)) {
+                    document.getElementById('lock-overlay').classList.add('hidden');
+                    passInput.value = '';
+                } else {
+                    err.textContent = 'סיסמה שגויה, נסה שוב';
+                    passInput.select();
+                }
+            }
+        }
+
+        function openPasswordModal() {
+            document.getElementById('pm-current').value = '';
+            document.getElementById('pm-new').value = '';
+            document.getElementById('pm-confirm').value = '';
+            document.getElementById('pm-error').textContent = '';
+            document.getElementById('pm-current-group').style.display = hasAppPassword() ? 'block' : 'none';
+            document.getElementById('password-modal').classList.add('open');
+        }
+
+        function closePasswordModal() {
+            document.getElementById('password-modal').classList.remove('open');
+        }
+
+        async function saveNewAppPassword() {
+            const err = document.getElementById('pm-error');
+            const cur = document.getElementById('pm-current').value || '';
+            const next = document.getElementById('pm-new').value || '';
+            const confirm = document.getElementById('pm-confirm').value || '';
+
+            if (hasAppPassword()) {
+                const curHash = await hashPassword(cur);
+                if (curHash !== localStorage.getItem(APP_PASS_HASH_KEY)) {
+                    err.textContent = 'הסיסמה הנוכחית שגויה';
+                    return;
+                }
+            }
+            if (next.length < 3) {
+                err.textContent = 'הסיסמה החדשה חייבת להכיל לפחות 3 תווים';
+                return;
+            }
+            if (next !== confirm) {
+                err.textContent = 'הסיסמאות החדשות אינן תואמות';
+                return;
+            }
+            const nextHash = await hashPassword(next);
+            localStorage.setItem(APP_PASS_HASH_KEY, nextHash);
+            closePasswordModal();
+            showInfoToast('הסיסמה עודכנה בהצלחה');
+        }
+
+        async function removeAppPassword() {
+            const err = document.getElementById('pm-error');
+            if (!hasAppPassword()) {
+                closePasswordModal();
+                return;
+            }
+            const cur = document.getElementById('pm-current').value || '';
+            const curHash = await hashPassword(cur);
+            if (curHash !== localStorage.getItem(APP_PASS_HASH_KEY)) {
+                err.textContent = 'כדי לבטל סיסמה חובה להזין את הסיסמה הנוכחית';
+                return;
+            }
+            localStorage.removeItem(APP_PASS_HASH_KEY);
+            closePasswordModal();
+            showInfoToast('נעילת הסיסמה בוטלה');
+        }
+
+        const APP_AUTOLOCK_KEY = 'tbe_app_autolock_v1';
+        let autoLockTimer = null;
+
+        function loadAutoLockConfig() {
+            try {
+                const raw = localStorage.getItem(APP_AUTOLOCK_KEY);
+                if (!raw) return { minutes: 5, lockOnHide: true };
+                const parsed = JSON.parse(raw);
+                return {
+                    minutes: Math.max(0, parseInt(parsed.minutes, 10) || 0),
+                    lockOnHide: parsed.lockOnHide !== false
+                };
+            } catch (e) {
+                return { minutes: 5, lockOnHide: true };
+            }
+        }
+
+        let autoLockConfig = loadAutoLockConfig();
+
+        function isAppLocked() {
+            const overlay = document.getElementById('lock-overlay');
+            return overlay && !overlay.classList.contains('hidden');
+        }
+
+        function resetAutoLockTimer() {
+            clearTimeout(autoLockTimer);
+            if (!hasAppPassword()) return;
+            if (!autoLockConfig.minutes || autoLockConfig.minutes <= 0) return;
+            autoLockTimer = setTimeout(() => {
+                if (!isAppLocked()) {
+                    showLockScreen();
+                    showInfoToast('האפליקציה ננעלה אוטומטית עקב חוסר פעילות');
+                }
+            }, autoLockConfig.minutes * 60 * 1000);
+        }
+
+        // Override openPasswordModal to populate auto-lock settings
+        const _origOpenPasswordModal = openPasswordModal;
+        openPasswordModal = function() {
+            _origOpenPasswordModal();
+            document.getElementById('pm-autolock-minutes').value = autoLockConfig.minutes;
+            document.getElementById('pm-lock-on-hide').checked = Boolean(autoLockConfig.lockOnHide);
+        };
+
+        // Override saveNewAppPassword to also persist auto-lock settings
+        const _origSaveNewAppPassword = saveNewAppPassword;
+        saveNewAppPassword = async function() {
+            const err = document.getElementById('pm-error');
+            const cur = document.getElementById('pm-current').value || '';
+            const next = document.getElementById('pm-new').value || '';
+            const confirm = document.getElementById('pm-confirm').value || '';
+            const mins = Math.max(0, parseInt(document.getElementById('pm-autolock-minutes').value, 10) || 0);
+            const lockOnHide = Boolean(document.getElementById('pm-lock-on-hide').checked);
+
+            if (hasAppPassword()) {
+                const curHash = await hashPassword(cur);
+                if (curHash !== localStorage.getItem(APP_PASS_HASH_KEY)) {
+                    err.textContent = 'הסיסמה הנוכחית שגויה';
+                    return;
+                }
+            }
+
+            if (next || confirm) {
+                await _origSaveNewAppPassword();
+                if (err.textContent) return;
+            } else if (!hasAppPassword()) {
+                err.textContent = 'בפעם הראשונה יש להזין סיסמה חדשה';
+                return;
+            }
+
+            autoLockConfig = { minutes: mins, lockOnHide };
+            localStorage.setItem(APP_AUTOLOCK_KEY, JSON.stringify(autoLockConfig));
+            resetAutoLockTimer();
+            closePasswordModal();
+            showInfoToast('הגדרות הסיסמה והנעילה האוטומטית נשמרו');
+        };
+
+        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
+            window.addEventListener(evt, resetAutoLockTimer, { passive: true });
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && hasAppPassword() && autoLockConfig.lockOnHide) {
+                showLockScreen();
+            }
+        });
+
+        // Init lock screen on load
+        showLockScreen();
+        resetAutoLockTimer();
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(err => {
+                    console.warn('Service Worker registration failed:', err);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

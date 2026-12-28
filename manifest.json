@@ -1,0 +1,21 @@
+{
+  "name": "ניהול טבלאות T, B, E",
+  "short_name": "טבלאות TBE",
+  "description": "אפליקציה לניהול טבלאות T, B, E עם גיבוי מקומי, אופליין ונעילה אוטומטית",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f4f9",
+  "theme_color": "#2c3e50",
+  "dir": "rtl",
+  "lang": "he",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
