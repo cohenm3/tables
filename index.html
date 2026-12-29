@@ -5,6 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>טבלאות T, B, E</title>
     <style>
+        const TBE_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxL9u6Znb1PhbkE_NO_sEaQSskNxv6EsZvjjMfTswNTokyntoU9sLH75qZuacdmV-9U/exec';
+
+async function saveToCloud(dataObj) {
+  const updatedAt = new Date().toISOString();
+  const payload = JSON.stringify(dataObj);
+  const res = await fetch(TBE_SYNC_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ payload, updatedAt })
+  });
+  return res.json();
+}
+
+async function loadFromCloud() {
+  const res = await fetch(TBE_SYNC_URL, { cache: 'no-store' });
+  const json = await res.json();
+  if (!json.payload) return null;
+  return { data: JSON.parse(json.payload), updatedAt: json.updatedAt };
+}
         body {
             font-family: Arial, sans-serif;
             background-color: #f4f4f9;
