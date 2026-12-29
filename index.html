@@ -2087,5 +2087,48 @@ async function loadFromCloud() {
             });
         }
     </script>
+    <script>
+(function () {
+  const TBE_SYNC_URL = 'https://script.google.com/macros/s/AKfycbXL9u6Znb1PhbkE_NO_sEaQSskNxv6EsZvjjMFtswNTokyntoU9sLH75qZuacdmV-9U/exec';
+
+  function findStorageKey() {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && /tbe|table|data|state/i.test(k)) return k;
+    }
+    return null;
+  }
+
+  async function tbeSaveCloud() {
+    const key = findStorageKey();
+    const raw = key ? localStorage.getItem(key) : JSON.stringify(localStorage);
+    const updatedAt = new Date().toISOString();
+    const res = await fetch(TBE_SYNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ payload: raw || '', updatedAt })
+    });
+    const out = await res.json();
+    alert(out.status === 'ok' ? 'נשמר לענן: ' + updatedAt : 'שגיאה בשמירה לענן');
+  }
+
+  async function tbeLoadCloud() {
+    const res = await fetch(TBE_SYNC_URL, { cache: 'no-store' });
+    const json = await res.json();
+    if (!json.payload) { alert('אין נתונים בענן עדיין'); return; }
+    const key = findStorageKey() || 'tbe_cloud_data';
+    localStorage.setItem(key, json.payload);
+    alert('נטען מהענן. הדף יתרענן.');
+    location.reload();
+  }
+
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;bottom:10px;left:10px;z-index:9999;display:flex;gap:6px;background:#111;padding:6px 8px;border-radius:8px;font-family:sans-serif';
+  bar.innerHTML = '<button id="tbeSaveBtn" style="padding:6px 10px;cursor:pointer">שמור לענן</button><button id="tbeLoadBtn" style="padding:6px 10px;cursor:pointer">טען מהענן</button>';
+  document.body.appendChild(bar);
+  document.getElementById('tbeSaveBtn').onclick = () => tbeSaveCloud().catch(e => alert('שגיאה: ' + e.message));
+  document.getElementById('tbeLoadBtn').onclick = () => tbeLoadCloud().catch(e => alert('שגיאה: ' + e.message));
+})();
+</script>
 </body>
 </html>
