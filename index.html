@@ -2100,17 +2100,17 @@ async function loadFromCloud() {
   }
 
   async function tbeSaveCloud() {
-    const key = findStorageKey();
-    const raw = key ? localStorage.getItem(key) : JSON.stringify(localStorage);
-    const updatedAt = new Date().toISOString();
-    const res = await fetch(TBE_SYNC_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ payload: raw || '', updatedAt })
-    });
-    const out = await res.json();
-    alert(out.status === 'ok' ? 'נשמר לענן: ' + updatedAt : 'שגיאה בשמירה לענן');
-  }
+  const key = findStorageKey();
+  const raw = key ? localStorage.getItem(key) : JSON.stringify(localStorage);
+  const updatedAt = new Date().toISOString();
+  await fetch(TBE_SYNC_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ payload: raw || '', updatedAt })
+  });
+  alert('נשלחה בקשת שמירה לענן: ' + updatedAt + '\nבדוק את A1 ו-A2 ב-TBE_Sync_Vault.');
+}
 
   async function tbeLoadCloud() {
     const res = await fetch(TBE_SYNC_URL, { cache: 'no-store' });
