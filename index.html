@@ -2103,7 +2103,7 @@ async function loadFromCloud() {
   const dump = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
-    dump[k] = localStorage.getItem(k);
+    if (k !== 'tbe_app_pass_hash_v1') dump[k] = localStorage.getItem(k);
   }
   const updatedAt = new Date().toISOString();
   await fetch(TBE_SYNC_URL, {
@@ -2127,11 +2127,16 @@ async function tbeLoadCloud() {
     return;
   }
   if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-    Object.keys(parsed).forEach(k => localStorage.setItem(k, parsed[k]));
-  } else {
-    const key = findStorageKey() || 'tbe_cloud_data';
-    localStorage.setItem(key, json.payload);
-  }
+  const blockedKeys = new Set(['tbe_app_pass_hash_v1']);
+  Object.keys(parsed).forEach(k => {
+    if (!blockedKeys.has(k) && !/pass|pwd|pin|lock|auth|salt|secret/i.test(k)) {
+      localStorage.setItem(k, parsed[k]);
+    }
+  });
+} else {
+      const key = findStorageKey() || 'tbe_cloud_data';
+      localStorage.setItem(key, json.payload);
+    }
   alert('נטען מהענן. הדף יתרענן.');
   location.reload();
 }
