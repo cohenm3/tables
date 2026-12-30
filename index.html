@@ -2099,28 +2099,42 @@ async function loadFromCloud() {
     return null;
   }
 
-  async function tbeSaveCloud() {
-  const key = findStorageKey();
-  const raw = key ? localStorage.getItem(key) : JSON.stringify(localStorage);
+ async function tbeSaveCloud() {
+  const dump = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    dump[k] = localStorage.getItem(k);
+  }
   const updatedAt = new Date().toISOString();
   await fetch(TBE_SYNC_URL, {
     method: 'POST',
     mode: 'no-cors',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ payload: raw || '', updatedAt })
+    body: JSON.stringify({ payload: JSON.stringify(dump), updatedAt })
   });
   alert('נשלחה בקשת שמירה לענן: ' + updatedAt + '\nבדוק את A1 ו-A2 ב-TBE_Sync_Vault.');
 }
 
-  async function tbeLoadCloud() {
-    const res = await fetch(TBE_SYNC_URL, { cache: 'no-store' });
-    const json = await res.json();
-    if (!json.payload) { alert('אין נתונים בענן עדיין'); return; }
+async function tbeLoadCloud() {
+  const res = await fetch(TBE_SYNC_URL, { cache: 'no-store' });
+  const json = await res.json();
+  if (!json.payload) { alert('אין נתונים בענן עדיין'); return; }
+  let parsed;
+  try {
+    parsed = JSON.parse(json.payload);
+  } catch (e) {
+    alert('הנתונים בענן אינם JSON תקין (ייתכן שנשמר Hash ישן).');
+    return;
+  }
+  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    Object.keys(parsed).forEach(k => localStorage.setItem(k, parsed[k]));
+  } else {
     const key = findStorageKey() || 'tbe_cloud_data';
     localStorage.setItem(key, json.payload);
-    alert('נטען מהענן. הדף יתרענן.');
-    location.reload();
   }
+  alert('נטען מהענן. הדף יתרענן.');
+  location.reload();
+}
 
   const bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;bottom:10px;left:10px;z-index:9999;display:flex;gap:6px;background:#111;padding:6px 8px;border-radius:8px;font-family:sans-serif';
