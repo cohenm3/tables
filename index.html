@@ -2068,15 +2068,19 @@ async function loadFromCloud() {
         });
 
         document.addEventListener('visibilitychange', () => {
-            if (document.hidden && hasAppPassword() && autoLockConfig.lockOnHide) {
-                showLockScreen();
-            }
-        });
-
-        // Init lock screen on load
-        showLockScreen();
-        resetAutoLockTimer();
-    </script>
+  if (window.__tbeSyncing) return;
+  if (document.hidden && hasAppPassword() && autoLockConfig.lockOnHide) {
+    showLockScreen();
+  }
+});
+const skipLockOnce = sessionStorage.getItem('tbe_unlocked_session') === '1';
+if (skipLockOnce) {
+  sessionStorage.removeItem('tbe_unlocked_session');
+} else {
+  showLockScreen();
+}
+resetAutoLockTimer();
+           </script>
 
     <script>
         if ('serviceWorker' in navigator) {
@@ -2105,7 +2109,8 @@ async function loadFromCloud() {
     const k = localStorage.key(i);
     if (k !== 'tbe_app_pass_hash_v1') dump[k] = localStorage.getItem(k);
   }
-  const updatedAt = new Date().toISOString();
+  window.__tbeSyncing = true;
+try {
   await fetch(TBE_SYNC_URL, {
     method: 'POST',
     mode: 'no-cors',
@@ -2113,33 +2118,41 @@ async function loadFromCloud() {
     body: JSON.stringify({ payload: JSON.stringify(dump), updatedAt })
   });
   alert('נשלחה בקשת שמירה לענן: ' + updatedAt + '\nבדוק את A1 ו-A2 ב-TBE_Sync_Vault.');
+} finally {
+  setTimeout(() => { window.__tbeSyncing = false; }, 1000);
+}
 }
 
 async function tbeLoadCloud() {
-  const res = await fetch(TBE_SYNC_URL, { cache: 'no-store' });
-  const json = await res.json();
-  if (!json.payload) { alert('אין נתונים בענן עדיין'); return; }
-  let parsed;
+  window.__tbeSyncing = true;
   try {
-    parsed = JSON.parse(json.payload);
-  } catch (e) {
-    alert('הנתונים בענן אינם JSON תקין (ייתכן שנשמר Hash ישן).');
-    return;
-  }
-  if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-  const blockedKeys = new Set(['tbe_app_pass_hash_v1']);
-  Object.keys(parsed).forEach(k => {
-    if (!blockedKeys.has(k) && !/pass|pwd|pin|lock|auth|salt|secret/i.test(k)) {
-      localStorage.setItem(k, parsed[k]);
+    const res = await fetch(TBE_SYNC_URL, { cache: 'no-store' });
+    const json = await res.json();
+    if (!json.payload) { alert('אין נתונים בענן עדיין'); return; }
+    let parsed;
+    try {
+      parsed = JSON.parse(json.payload);
+    } catch (e) {
+      alert('הנתונים בענן אינם JSON תקין (ייתכן Hash שנשמר).');
+      return;
     }
-  });
-} else {
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const blockedKeys = new Set(['tbe_app_pass_hash_v1']);
+      Object.keys(parsed).forEach(k => {
+        if (!blockedKeys.has(k) && !/pass|pwd|pin|lock|auth|salt|secret/i.test(k)) {
+          localStorage.setItem(k, parsed[k]);
+        }
+      });
+    } else {
       const key = findStorageKey() || 'tbe_cloud_data';
       localStorage.setItem(key, json.payload);
     }
-  sessionStorage.setItem('tbe_unlocked_session', '1');
-  alert('נטען מהענן. הדף יתרענן.');
-  location.reload();
+    sessionStorage.setItem('tbe_unlocked_session', '1');
+    alert('נטען מהענן. הדף יתרענן.');
+    location.reload();
+  } finally {
+    setTimeout(() => { window.__tbeSyncing = false; }, 1000);
+  }
 }
 
   const bar = document.createElement('div');
