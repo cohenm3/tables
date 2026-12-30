@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tbe-tables-pwa-v33';
+const CACHE_NAME = 'tbe-tables-pwa-v34';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
