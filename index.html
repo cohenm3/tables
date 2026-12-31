@@ -2112,17 +2112,7 @@ resetAutoLockTimer();
     }
   const updatedAt = new Date().toISOString();
   window.__tbeSyncing = true;
-  try {
     await fetch(TBE_SYNC_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ payload: JSON.stringify(dump), updatedAt })
-    });
-    alert('נשלחה בקשת שמירה לענן: ' + updatedAt + '\nבדוק את A1 ו-A2 ב-TBE_Sync_Vault.'); 
-  window.__tbeSyncing = true;
-try {
-  await fetch(TBE_SYNC_URL, {
     method: 'POST',
     mode: 'no-cors',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -2131,7 +2121,6 @@ try {
   alert('נשלחה בקשת שמירה לענן: ' + updatedAt + '\nבדוק את A1 ו-A2 ב-TBE_Sync_Vault.');
 } finally {
   setTimeout(() => { window.__tbeSyncing = false; }, 1000);
-}
 }
 
 async function tbeLoadCloud() {
