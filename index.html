@@ -2122,7 +2122,7 @@ resetAutoLockTimer();
 } finally {
   setTimeout(() => { window.__tbeSyncing = false; }, 1000);
 }
-
+try {
 async function tbeLoadCloud() {
   window.__tbeSyncing = true;
   try {
