@@ -2124,7 +2124,6 @@ async function tbeSaveCloud() {
     setTimeout(() => { window.__tbeSyncing = false; }, 1000);
   }
 } 
-try {
 async function tbeLoadCloud() {
   window.__tbeSyncing = true;
   try {
@@ -2135,7 +2134,7 @@ async function tbeLoadCloud() {
     try {
       parsed = JSON.parse(json.payload);
     } catch (e) {
-      alert('הנתונים בענן אינם JSON תקין (ייתכן Hash שנשמר).');
+      alert('הנתונים בענן אינם JSON תקין. ייתכן שה-Hash שגוי.');
       return;
     }
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -2156,7 +2155,6 @@ async function tbeLoadCloud() {
     setTimeout(() => { window.__tbeSyncing = false; }, 1000);
   }
 }
-
   const bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;bottom:10px;left:10px;z-index:9999;display:flex;gap:6px;background:#111;padding:6px 8px;border-radius:8px;font-family:sans-serif';
   bar.innerHTML = '<button id="tbeSaveBtn" style="padding:6px 10px;cursor:pointer">שמור לענן</button><button id="tbeLoadBtn" style="padding:6px 10px;cursor:pointer">טען מהענן</button>';
