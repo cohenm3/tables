@@ -2102,7 +2102,49 @@ resetAutoLockTimer();
     }
     return null;
   }
+const TBE_SESSION_TTL_MS = 4 * 60 * 60 * 1000; // 4 שעות — שנה לפי הצורך
 
+function tbeShowToast(message, durationMs = 10000) {
+  const existing = document.getElementById('tbe-toast');
+  if (existing) existing.remove();
+
+  const el = document.createElement('div');
+  el.id = 'tbe-toast';
+  el.textContent = message;
+  el.style.cssText =
+    'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:10000;' +
+    'background:#1b5e20;color:#fff;padding:10px 18px;border-radius:8px;' +
+    'font-family:sans-serif;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);' +
+    'transition:opacity .4s ease;pointer-events:none;';
+  document.body.appendChild(el);
+
+  setTimeout(() => { el.style.opacity = '0'; }, Math.max(0, durationMs - 400));
+  setTimeout(() => { el.remove(); }, durationMs);
+}
+
+function tbeTouchSession() {
+  sessionStorage.setItem('tbe_unlocked_session', '1');
+  sessionStorage.setItem('tbe_session_expires_at', String(Date.now() + TBE_SESSION_TTL_MS));
+}
+
+function tbeIsSessionValid() {
+  if (sessionStorage.getItem('tbe_unlocked_session') !== '1') return false;
+  const exp = Number(sessionStorage.getItem('tbe_session_expires_at') || '0');
+  if (!exp || Date.now() > exp) {
+    sessionStorage.removeItem('tbe_unlocked_session');
+    sessionStorage.removeItem('tbe_session_expires_at');
+    return false;
+  }
+  return true;
+}
+
+['click', 'keydown', 'input', 'scroll', 'touchstart'].forEach(evt => {
+  window.addEventListener(evt, () => {
+    if (sessionStorage.getItem('tbe_unlocked_session') === '1') {
+      tbeTouchSession();
+    }
+  }, { passive: true });
+});
 async function tbeSaveCloud() {
   const dump = {};
   for (let i = 0; i < localStorage.length; i++) {
@@ -2119,7 +2161,10 @@ async function tbeSaveCloud() {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ payload: JSON.stringify(dump), updatedAt })
     });
-    alert('נשלחה בקשת שמירה לענן: ' + updatedAt + '\nבדוק את A1 ו-A2 ב-TBE_Sync_Vault.');
+    if (typeof tbeTouchSession === 'function') tbeTouchSession();
+    if (typeof tbeShowToast === 'function') {
+      tbeShowToast('נשמר לענן (' + updatedAt + ')', 10000);
+    }
   } finally {
     setTimeout(() => { window.__tbeSyncing = false; }, 1000);
   }
@@ -2129,14 +2174,19 @@ async function tbeLoadCloud() {
   try {
     const res = await fetch(TBE_SYNC_URL, { cache: 'no-store' });
     const json = await res.json();
-    if (!json.payload) { alert('אין נתונים בענן עדיין'); return; }
+    if (!json.payload) {
+      if (typeof tbeShowToast === 'function') tbeShowToast('no cloud data', 10000);
+      return;
+    }
+
     let parsed;
     try {
       parsed = JSON.parse(json.payload);
     } catch (e) {
-      alert('הנתונים בענן אינם JSON תקין. ייתכן שה-Hash שגוי.');
+      if (typeof tbeShowToast === 'function') tbeShowToast('invalid cloud JSON', 10000);
       return;
     }
+
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
       const blockedKeys = new Set(['tbe_app_pass_hash_v1']);
       Object.keys(parsed).forEach(k => {
@@ -2148,12 +2198,14 @@ async function tbeLoadCloud() {
       const key = findStorageKey() || 'tbe_cloud_data';
       localStorage.setItem(key, json.payload);
     }
-    sessionStorage.removeItem('tbe_unlocked_session');
-    alert('נטען מהענן. הדף יתרענן.');
+
+    if (typeof tbeTouchSession === 'function') tbeTouchSession();
+    sessionStorage.setItem('tbe_cloud_toast', 'נטען מהענן — העדכון נכנס לפעולה');
     location.reload();
   } finally {
     setTimeout(() => { window.__tbeSyncing = false; }, 1000);
   }
+}
 }
   const bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;bottom:10px;left:10px;z-index:9999;display:flex;gap:6px;background:#111;padding:6px 8px;border-radius:8px;font-family:sans-serif';
@@ -2162,6 +2214,17 @@ async function tbeLoadCloud() {
   document.getElementById('tbeSaveBtn').onclick = () => tbeSaveCloud().catch(e => alert('שגיאה: ' + e.message));
   document.getElementById('tbeLoadBtn').onclick = () => tbeLoadCloud().catch(e => alert('שגיאה: ' + e.message));
 })();
+     (function initTbeSessionGuard() {
+  const pendingToast = sessionStorage.getItem('tbe_cloud_toast');
+  if (pendingToast) {
+    sessionStorage.removeItem('tbe_cloud_toast');
+    window.addEventListener('DOMContentLoaded', () => tbeShowToast(pendingToast, 10000), { once: true });
+  }
+
+  if (typeof window.tbeCheckLock === 'function') {
+    window.tbeCheckLock();
+  }
+})();   
 </script>
 </body>
 </html>
