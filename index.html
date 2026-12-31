@@ -2148,7 +2148,7 @@ async function tbeLoadCloud() {
       const key = findStorageKey() || 'tbe_cloud_data';
       localStorage.setItem(key, json.payload);
     }
-    sessionStorage.setItem('tbe_unlocked_session', '1');
+    sessionStorage.removeItem('tbe_unlocked_session');
     alert('נטען מהענן. הדף יתרענן.');
     location.reload();
   } finally {
