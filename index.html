@@ -2218,7 +2218,7 @@ return true;
   document.body.appendChild(bar);
   document.getElementById('tbeSaveBtn').onclick = () => tbeSaveCloud().catch(e => alert('שגיאה: ' + e.message));
   document.getElementById('tbeLoadBtn').onclick = () => tbeLoadCloud().catch(e => alert('שגיאה: ' + e.message));
-})();
+
      (function initTbeSessionGuard() {
   const pendingToast = sessionStorage.getItem('tbe_cloud_toast');
   if (pendingToast) {
@@ -2236,22 +2236,7 @@ return true;
     window.tbeCheckLock();
   }
 })(); 
-    (function initTbeSessionGuard() {
-    const pendingToast = sessionStorage.getItem('tbe_cloud_toast');
-    if (pendingToast) {
-      sessionStorage.removeItem('tbe_cloud_toast');
-      window.addEventListener('DOMContentLoaded', () => {
-        const showToast =
-          typeof tbeShowToast === 'function'
-            ? tbeShowToast
-            : (typeof window.tbeShowToast === 'function' ? window.tbeShowToast : null);
-        if (showToast) showToast(pendingToast, 10000);
-      }, { once: true });
-    }
-    if (typeof window.tbeCheckLock === 'function') {
-      window.tbeCheckLock();
-    }
-  })();    
+    
 </script>
 </body>
 </html>
