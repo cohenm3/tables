@@ -2218,7 +2218,7 @@ return true;
   document.body.appendChild(bar);
   document.getElementById('tbeSaveBtn').onclick = () => tbeSaveCloud().catch(e => alert('שגיאה: ' + e.message));
   document.getElementById('tbeLoadBtn').onclick = () => tbeLoadCloud().catch(e => alert('שגיאה: ' + e.message));
-
+})();
      (function initTbeSessionGuard() {
   const pendingToast = sessionStorage.getItem('tbe_cloud_toast');
   if (pendingToast) {
