@@ -2216,7 +2216,7 @@ async function tbeSaveCloud() {
     setTimeout(() => { window.__tbeSyncing = false; }, 1000);
   }
 } 
-async function tbeLoadCloud() {
+async function tbeLoadCloud(opts = {}) {
   window.__tbeSyncing = true;
   try {
     const res = await fetch(TBE_SYNC_URL, { cache: 'no-store' });
