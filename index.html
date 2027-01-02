@@ -1249,23 +1249,27 @@ async function loadFromCloud() {
         }
 
         function clearAllData() {
-            if (confirm('האם אתה בטוח שברצונך למחוק את כל הנתונים מכל הטבלאות?')) {
-                TABLE_NAMES.forEach(name => {
-                    tablesData[name] = [createEmptyRow(), createEmptyRow()];
-                });
-                saveData();
-                function showInfoToast(msg, isError = false) {
-            const el = document.getElementById('toast-warning');
-            if (!el) return;
-            el.style.backgroundColor = isError ? '#c0392b' : '#2c3e50';
-            el.textContent = msg;
-            el.classList.add('show');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                el.classList.remove('show');
-                el.style.backgroundColor = '#c0392b';
-            }, 3000);
-        }
+  if (confirm('האם אתה בטוח שברצונך למחוק את כל הנתונים מכל הטבלאות?')) {
+    TABLE_NAMES.forEach(name => {
+      tablesData[name] = [createEmptyRow(), createEmptyRow()];
+    });
+    saveData();
+    renderAll();
+  }
+}
+
+function showInfoToast(msg, isError = false) {
+  const el = document.getElementById('toast-warning');
+  if (!el) return;
+  el.style.backgroundColor = isError ? '#c0392b' : '#2c3e50';
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+    el.style.backgroundColor = '#c0392b';
+  }, 3000);
+}
 
         function exportJsonBackup() {
             const payload = {
