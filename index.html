@@ -2299,6 +2299,78 @@ document.getElementById('tbeLoadBtn').onclick = () => tbeLoadCloud().catch(e => 
   });
 })();
 })();
+   (function initTbeAutoPull() {
+  if (window.__tbeAutoPullInstalled) return;
+  window.__tbeAutoPullInstalled = true;
+
+  const PULL_INTERVAL_MS = 30000; // בדיקה כל 30 שניות כשהדף גלוי
+  const EDIT_COOLDOWN_MS = 10000; // לא למשוך 10 שניות אחרי הקלדה/שמירה
+  let lastLocalEditAt = 0;
+  let lastAppliedPayload = '';
+
+  const markLocalEdit = () => { lastLocalEditAt = Date.now(); };
+  ['input', 'change', 'keydown'].forEach(evt => {
+    document.addEventListener(evt, markLocalEdit, true);
+  });
+
+  const isUserEditing = () => {
+    const el = document.activeElement;
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+  };
+
+  async function pullFromCloudIfChanged() {
+    if (document.hidden) return;
+    if (window.__tbeSyncing) return;
+    if (isUserEditing()) return;
+    if (Date.now() - lastLocalEditAt < EDIT_COOLDOWN_MS) return;
+    if (typeof TBE_SYNC_URL === 'undefined' || !TBE_SYNC_URL) return;
+
+    window.__tbeSyncing = true;
+    try {
+      const res = await fetch(TBE_SYNC_URL, { cache: 'no-store' });
+      const json = await res.json();
+      if (!json || !json.payload || json.payload === lastAppliedPayload) return;
+
+      let parsed;
+      try { parsed = JSON.parse(json.payload); } catch { return; }
+
+      const blockedKeys = new Set(['tbe_app_pass_hash_v1']);
+      let changed = false;
+
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        Object.keys(parsed).forEach(k => {
+          if (blockedKeys.has(k) || /pass|pwd|pin|lock|auth|salt|secret/i.test(k)) return;
+          if (localStorage.getItem(k) !== parsed[k]) {
+            localStorage.setItem(k, parsed[k]);
+            changed = true;
+          }
+        });
+      }
+
+      lastAppliedPayload = json.payload;
+
+      if (changed && typeof loadData === 'function' && typeof renderAll === 'function') {
+        tablesData = loadData();
+        renderAll();
+        if (typeof tbeShowToast === 'function') {
+          tbeShowToast('הנתונים עודכנו מהענן', 4000);
+        }
+      }
+    } catch {
+      // מתעלם בשקט משגיאות רשת זמניות
+    } finally {
+      setTimeout(() => { window.__tbeSyncing = false; }, 500);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) pullFromCloudIfChanged();
+  });
+  window.addEventListener('focus', pullFromCloudIfChanged);
+  setInterval(pullFromCloudIfChanged, PULL_INTERVAL_MS);
+})();     
 </script>
 </body>
 </html>
