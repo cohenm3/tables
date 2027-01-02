@@ -2244,23 +2244,59 @@ document.getElementById('tbeLoadBtn').onclick = () => tbeLoadCloud().catch(e => 
   window.__tbeAutoSyncInstalled = true;
 
   let saveTimer = null;
-  const scheduleSave = () => {
-    if (window.__tbeSyncing || typeof tbeSaveCloud !== 'function') return;
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      if (!window.__tbeSyncing) {
-        tbeSaveCloud().catch(() => {});
+  let lastSnapshot = '';
+
+  const getSnapshot = () => {
+    const dump = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k !== 'tbe_app_pass_hash_v1' && !k.includes('backup') && !k.includes('emailjs')) {
+        dump[k] = localStorage.getItem(k);
       }
-    }, 2000);
+    }
+    return JSON.stringify(dump);
   };
 
-  window.addEventListener('beforeunload', () => {
-    if (!window.__tbeSyncing && typeof tbeSaveCloud === 'function') {
-      tbeSaveCloud();
+  const triggerCloudSave = (reason) => {
+    if (window.__tbeSyncing || typeof tbeSaveCloud !== 'function') return;
+    const snap = getSnapshot();
+    if (snap === lastSnapshot) return;
+    lastSnapshot = snap;
+    tbeSaveCloud().catch(() => {});
+  };
+
+  const scheduleSave = () => {
+    if (window.__tbeSyncing) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => triggerCloudSave('debounce'), 4000);
+  };
+
+  // עוקב אחרי שינויים בטאב הנוכחי בלי לגעת ב-saveData()
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (key, value) {
+    origSetItem(key, value);
+    if (
+      !window.__tbeSyncing &&
+      key !== 'tbe_app_pass_hash_v1' &&
+      !key.includes('backup') &&
+      !key.includes('emailjs')
+    ) {
+      scheduleSave();
+    }
+  };
+
+  window.addEventListener('storage', scheduleSave);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearTimeout(saveTimer);
+      triggerCloudSave('hidden');
     }
   });
 
-  window.addEventListener('storage', scheduleSave);
+  window.addEventListener('beforeunload', () => {
+    triggerCloudSave('unload');
+  });
 })();
 })();
 </script>
