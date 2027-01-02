@@ -2124,7 +2124,7 @@ function tbeShowToast(message, durationMs = 10000) {
 
 function tbeTouchSession() {
   sessionStorage.setItem('tbe_unlocked_session', '1');
-  sessionStorage.setItem('tbe_session_expires_at', String(Date.now() + TBE_SESSION_TTL_MS));
+ async function tbeLoadCloud(opts = {}) {
 }
 
 function tbeIsSessionValid() {
@@ -2175,7 +2175,7 @@ async function tbeLoadCloud() {
     const res = await fetch(TBE_SYNC_URL, { cache: 'no-store' });
     const json = await res.json();
     if (!json.payload) {
-      if (typeof tbeShowToast === 'function') tbeShowToast('no cloud data', 10000);
+     if (!opts.silent && typeof tbeShowToast === 'function') tbeShowToast('no cloud data', 10000);
       return;
     }
 
@@ -2183,7 +2183,7 @@ async function tbeLoadCloud() {
     try {
       parsed = JSON.parse(json.payload);
     } catch (e) {
-      if (typeof tbeShowToast === 'function') tbeShowToast('invalid cloud JSON', 10000);
+      if (!opts.silent && typeof tbeShowToast === 'function') tbeShowToast('invalid cloud JSON', 10000);
       return;
     }
 
@@ -2200,8 +2200,13 @@ async function tbeLoadCloud() {
     }
 
     if (typeof tbeTouchSession === 'function') tbeTouchSession();
-    sessionStorage.setItem('tbe_cloud_toast', 'נטען מהענן — העדכון נכנס לפעולה');
-    location.reload();
+if (!opts.silent) {
+  sessionStorage.setItem('tbe_cloud_toast', 'נטען מהענן — העדכון נכנס לפעולה');
+}
+if (!opts.skipReload) {
+  location.reload();
+}
+return true;
   } finally {
     setTimeout(() => { window.__tbeSyncing = false; }, 1000);
   }
