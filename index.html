@@ -2125,6 +2125,53 @@ function tbeShowToast(message, durationMs = 10000) {
 function tbeTouchSession() {
   sessionStorage.setItem('tbe_unlocked_session', '1');
 async function tbeLoadCloud(opts = {}) {
+  window.__tbeSyncing = true;
+  try {
+    const res = await fetch(TBE_SYNC_URL, { cache: 'no-store' });
+    const json = await res.json();
+    if (!json.payload) {
+      if (!opts.silent && typeof tbeShowToast === 'function') {
+        tbeShowToast('no cloud data', 10000);
+      }
+      return false;
+    }
+
+    let parsed;
+    try {
+      parsed = JSON.parse(json.payload);
+    } catch (e) {
+      if (!opts.silent && typeof tbeShowToast === 'function') {
+        tbeShowToast('invalid cloud JSON', 10000);
+      }
+      return false;
+    }
+
+    const blockedKeys = new Set(['tbe_app_pass_hash_v1']);
+    const findStorageKey = () =>
+      Object.keys(localStorage).find(k => k.startsWith('tbe_') && !blockedKeys.has(k));
+
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      Object.keys(parsed).forEach(k => {
+        if (!blockedKeys.has(k) && !/pass|pwd|pin|lock|auth|salt|secret/i.test(k)) {
+          localStorage.setItem(k, parsed[k]);
+        }
+      });
+    } else {
+      const key = findStorageKey() || 'tbe_cloud_data';
+      localStorage.setItem(key, json.payload);
+    }
+
+    if (typeof tbeTouchSession === 'function') tbeTouchSession();
+    if (!opts.silent) {
+      sessionStorage.setItem('tbe_cloud_toast', 'נטען מהענן – העדכון נכנס לפעולה');
+    }
+    if (!opts.skipReload) {
+      location.reload();
+    }
+    return true;
+  } finally {
+    setTimeout(() => { window.__tbeSyncing = false; }, 1000);
+  }
 }
 
 function tbeIsSessionValid() {
